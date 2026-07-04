@@ -1,0 +1,468 @@
+/* ScriptPanel.css */
+
+.script-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.5), rgba(30, 41, 59, 0.5));
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 12px;
+  padding: 24px;
+  animation: fadeIn 0.3s ease;
+}
+
+.script-panel.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  color: #64748b;
+  font-size: 16px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+}
+
+.panel-title {
+  font-size: 22px;
+  font-weight: bold;
+  color: #fff;
+  font-family: 'Orbitron', monospace;
+  margin: 0 0 8px 0;
+}
+
+.panel-subtitle {
+  font-size: 12px;
+  color: #cbd5e1;
+  margin: 0;
+}
+
+.status-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin: 0 4px;
+}
+
+.status-badge.pendiente {
+  background: rgba(239, 193, 45, 0.2);
+  color: #fbbf24;
+}
+
+.status-badge.aprobado {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+
+.status-badge.rechazado {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.tabs-container {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.15);
+  overflow-x: auto;
+}
+
+.tab-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Orbitron', monospace;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.tab-button:hover {
+  color: #e0e7ff;
+  border-bottom-color: rgba(139, 92, 246, 0.3);
+}
+
+.tab-button.active {
+  color: #8b5cf6;
+  border-bottom-color: #8b5cf6;
+  box-shadow: 0 4px 0 -2px rgba(139, 92, 246, 0.3);
+}
+
+.panel-content {
+  flex: 1;
+  min-height: 400px;
+  padding: 20px 0;
+}
+
+/* Diapositivas */
+.diapositivas-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.info-box {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(6, 182, 212, 0.05));
+  border-left: 4px solid #8b5cf6;
+  border-radius: 6px;
+  padding: 16px;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.intro-box {
+  border-left-color: #8b5cf6;
+}
+
+.slide-item {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.4), rgba(15, 23, 42, 0.4));
+  border: 1px solid rgba(139, 92, 246, 0.15);
+  border-radius: 8px;
+  padding: 18px;
+  transition: all 0.2s ease;
+}
+
+.slide-item:hover {
+  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.1);
+}
+
+.slide-header {
+  margin-bottom: 12px;
+}
+
+.slide-num {
+  display: inline-block;
+  background: rgba(139, 92, 246, 0.2);
+  color: #c084fc;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.slide-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #e0e7ff;
+  margin: 0;
+}
+
+.slide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slide-text {
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.slide-section {
+  margin: 8px 0;
+}
+
+.slide-section strong {
+  color: #e0e7ff;
+}
+
+.slide-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slide-bullets li {
+  color: #cbd5e1;
+  font-size: 13px;
+  padding-left: 16px;
+  position: relative;
+}
+
+.slide-bullets li::before {
+  content: '◦';
+  position: absolute;
+  left: 0;
+  color: #8b5cf6;
+  font-weight: bold;
+}
+
+.slide-pedagogy {
+  background: rgba(139, 92, 246, 0.1);
+  border-left: 3px solid #8b5cf6;
+  padding: 10px 12px;
+  border-radius: 4px;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Infografía */
+.infografia-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.timeline-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+}
+
+.timeline-flow::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 30px;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.3), transparent);
+}
+
+.timeline-step {
+  display: flex;
+  gap: 20px;
+  position: relative;
+}
+
+.step-number {
+  min-width: 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 14px;
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.step-card {
+  flex: 1;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.4), rgba(15, 23, 42, 0.4));
+  border: 1px solid rgba(139, 92, 246, 0.15);
+  border-radius: 8px;
+  padding: 16px;
+  transition: all 0.2s ease;
+}
+
+.step-card:hover {
+  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.1);
+}
+
+.step-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e0e7ff;
+  margin: 0 0 8px 0;
+}
+
+.step-desc {
+  font-size: 13px;
+  color: #cbd5e1;
+  margin: 0 0 10px 0;
+  line-height: 1.5;
+}
+
+.step-visual-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #06b6d4;
+  background: rgba(6, 182, 212, 0.1);
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+/* Cartilla */
+.cartilla-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cartilla-content {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.4), rgba(15, 23, 42, 0.4));
+  border: 1px solid rgba(139, 92, 246, 0.15);
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.cartilla-content h4 {
+  color: #e0e7ff;
+  font-size: 14px;
+  margin: 0 0 12px 0;
+}
+
+.cartilla-content ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cartilla-content li {
+  color: #cbd5e1;
+  font-size: 13px;
+  padding-left: 20px;
+  position: relative;
+}
+
+.cartilla-content li::before {
+  content: '⟳';
+  position: absolute;
+  left: 0;
+  color: #8b5cf6;
+}
+
+.cartilla-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(124, 58, 237, 0.2));
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  color: #c084fc;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(124, 58, 237, 0.3));
+  border-color: rgba(139, 92, 246, 0.6);
+}
+
+/* Validation Panel */
+.validation-panel {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(6, 182, 212, 0.05));
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.validation-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e0e7ff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.validation-buttons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.btn-approve,
+.btn-reject {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid;
+}
+
+.btn-approve {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
+
+.btn-approve:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(5, 150, 105, 0.35));
+  border-color: rgba(16, 185, 129, 0.6);
+}
+
+.btn-reject {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+
+.btn-reject:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.35), rgba(220, 38, 38, 0.35));
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.btn-approve:disabled,
+.btn-reject:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.validation-note {
+  color: #fbbf24;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.panel-footer {
+  padding-top: 16px;
+  border-top: 1px solid rgba(139, 92, 246, 0.15);
+  text-align: center;
+}

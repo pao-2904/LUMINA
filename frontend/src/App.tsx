@@ -1,8 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import { 
-  Cpu, 
-  Tv, 
-  FileText, 
   Terminal, 
   CheckCircle, 
   AlertCircle, 
@@ -10,9 +7,14 @@ import {
   ArrowLeft, 
   Zap, 
   Sparkles,
-  RefreshCw
+  RefreshCw,
+  Cpu
 } from 'lucide-react';
 import './App.css';
+import { DataUploadForm } from './components/DataUploadForm';
+import { ScriptPanel } from './components/ScriptPanel';
+import { EditableContent } from './components/EditableContent';
+import { HybridValidator } from './components/HybridValidator';
 
 // Mensajes de log simulados para mostrar en la consola terminal interactiva de carga
 const LOGS_SIMULADOS = [
@@ -27,6 +29,16 @@ const LOGS_SIMULADOS = [
   '✨ [CONEXIÓN] Transmisión de guion pedagógico finalizada con éxito. Renderizando visualmente...'
 ];
 
+interface GuionConEstado {
+  id_guion: string;
+  tipo: 'diapositiva' | 'infografia';
+  contenido: Record<string, any>;
+  creado_en: string;
+  estado: 'pendiente' | 'aprobado' | 'rechazado';
+  editando?: boolean;
+  cambios_pendientes?: boolean;
+}
+
 function App() {
   // --- Estados de Formulario ---
   const [tema, setTema] = useState('');
@@ -38,11 +50,15 @@ function App() {
   
   // --- Estados de Respuesta y Consola ---
   const [resultado, setResultado] = useState<any>(null);
+  const [guionesConEstado, setGuionesConEstado] = useState<GuionConEstado[]>([]);
   const [logs, setLogs] = useState<string[]>([]);
   const [logIndex, setLogIndex] = useState(0);
 
   // --- Estado de Salud del Backend ---
   const [serverOnline, setServerOnline] = useState<boolean | null>(null);
+
+  // --- Estado de Edición ---
+  const [guionEditandose, setGuionEditandose] = useState<string | null>(null);
 
   const terminalEndRef = useRef<HTMLDivElement>(null);
 
@@ -66,7 +82,7 @@ function App() {
       const interval = setTimeout(() => {
         setLogs(prev => [...prev, LOGS_SIMULADOS[logIndex]]);
         setLogIndex(prev => prev + 1);
-      }, logIndex === 0 ? 300 : 900); // Imprime el primero rápido y los demás progresivos
+      }, logIndex === 0 ? 300 : 900);
       return () => clearTimeout(interval);
     }
   }, [step, logIndex]);
@@ -79,11 +95,12 @@ function App() {
   }, [logs]);
 
   // 4. Enviar los datos al Servidor Backend
-  const handleGenerate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleGenerate = async (tema: string, tipo: 'diapositiva' | 'infografia') => {
     if (!tema.trim()) return;
 
     // Resetear estados e iniciar fase de carga
+    setTema(tema);
+    setTipo(tipo);
     setLogs([]);
     setLogIndex(0);
     setStep('loading');
@@ -108,6 +125,16 @@ function App() {
       // Esperar un momento breve para que termine la animación de logs si es muy rápido
       setTimeout(() => {
         setResultado(data.datos);
+        
+        // Inicializar los guiones con estado "pendiente"
+        const guionesConEstadoInit: GuionConEstado[] = (data.datos.guiones || []).map((guion: any) => ({
+          ...guion,
+          estado: 'pendiente' as const,
+          editando: false,
+          cambios_pendientes: false
+        }));
+        
+        setGuionesConEstado(guionesConEstadoInit);
         setStep('success');
       }, 1500);
 
@@ -123,7 +150,54 @@ function App() {
     setStep('input');
     setResultado(null);
     setErrorMsg(null);
+    setGuionesConEstado([]);
+    setGuionEditandose(null);
   };
+
+  // Funciones para la validación híbrida
+  const handleApproveGuion = (id_guion: string) => {
+    setGuionesConEstado(prev =>
+      prev.map(g =>
+        g.id_guion === id_guion
+          ? { ...g, estado: 'aprobado' as const, cambios_pendientes: false }
+          : g
+      )
+    );
+  };
+
+  const handleRejectGuion = (id_guion: string) => {
+    setGuionesConEstado(prev =>
+      prev.map(g =>
+        g.id_guion === id_guion
+          ? { ...g, estado: 'rechazado' as const, cambios_pendientes: false }
+          : g
+      )
+    );
+  };
+
+  const handleEditGuion = (id_guion: string, nuevoContenido: Record<string, any>) => {
+    setGuionesConEstado(prev =>
+      prev.map(g =>
+        g.id_guion === id_guion
+          ? {
+              ...g,
+              contenido: nuevoContenido,
+              estado: 'pendiente' as const,
+              cambios_pendientes: false,
+              editando: false
+            }
+          : g
+      )
+    );
+    setGuionEditandose(null);
+  };
+
+  const handleCancelEdit = () => {
+    setGuionEditandose(null);
+  };
+
+  // Calcular si está bloqueado
+  const bloqueado = guionesConEstado.some(g => g.estado === 'pendiente' || g.estado === 'rechazado');
 
   return (
     <div className="app-container">
@@ -132,77 +206,11 @@ function App() {
         
         {/* --- PANTALLA 1: FORMULARIO DE CARGA --- */}
         {step === 'input' && (
-          <form onSubmit={handleGenerate}>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-              <Cpu className="text-purple-400" size={32} style={{ color: '#8b5cf6', filter: 'drop-shadow(0 0 8px rgba(139, 92, 246, 0.6))' }} />
-              <h1 className="cyber-title">LUMINA AI</h1>
-            </div>
-            <p className="cyber-subtitle">
-              NÚCLEO DE GENERACIÓN PEDAGÓGICA // ESTADO: <span>ONLINE</span>
-            </p>
-
-            {/* Cuadro de texto para pegar contenido */}
-            <div className="form-group">
-              <label className="cyber-label">
-                1. Contenido de la Unidad Didáctica o Tema <span>[Texto libre]</span>
-              </label>
-              <textarea
-                className="cyber-textarea"
-                placeholder="Pega aquí el tema, los objetivos o el contenido crudo de tu clase. Ejemplo: 'Concepto de fotosíntesis explicada en 5 pasos secuenciales y didácticos para nivel escolar...'"
-                value={tema}
-                onChange={(e) => setTema(e.target.value)}
-                required
-              />
-            </div>
-
-            {/* Selector de tipo de recurso */}
-            <div className="form-group">
-              <label className="cyber-label">2. Tipo de recurso pedagógico a estructurar</label>
-              <div className="cards-grid">
-                
-                {/* Opción Diapositivas */}
-                <div 
-                  className={`cyber-card ${tipo === 'diapositiva' ? 'active' : ''}`}
-                  onClick={() => setTipo('diapositiva')}
-                >
-                  <div className="card-glow-dot"></div>
-                  <div className="card-icon-container">
-                    <Tv size={24} />
-                  </div>
-                  <div className="card-info">
-                    <h3 className="card-title">DIAPOSITIVAS</h3>
-                    <p className="card-description">Secuencia estructurada con conceptos clave, explicaciones breves y notas pedagógicas.</p>
-                  </div>
-                </div>
-
-                {/* Opción Infografía */}
-                <div 
-                  className={`cyber-card ${tipo === 'infografia' ? 'active' : ''}`}
-                  onClick={() => setTipo('infografia')}
-                >
-                  <div className="card-glow-dot"></div>
-                  <div className="card-icon-container">
-                    <FileText size={24} />
-                  </div>
-                  <div className="card-info">
-                    <h3 className="card-title">INFOGRAFÍA</h3>
-                    <p className="card-description">Esquema visual sintetizado en bloques de flujo lógico y sugerencia de representaciones gráficas.</p>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
-            {/* Botón de envío */}
-            <button 
-              type="submit" 
-              className="cyber-button"
-              disabled={!tema.trim() || serverOnline === false}
-            >
-              <Sparkles size={18} />
-              Disparar Secuencia de Generación
-            </button>
-          </form>
+          <DataUploadForm 
+            onSubmit={handleGenerate}
+            loading={false}
+            serverOnline={serverOnline}
+          />
         )}
 
         {/* --- PANTALLA 2: PROCESAMIENTO / CARGA --- */}
@@ -239,9 +247,10 @@ function App() {
 
         {/* --- PANTALLA 3: MUESTRA DE RESULTADOS --- */}
         {step === 'success' && resultado && (
-          <div>
+          <div className="success-view">
+            {/* Encabezado de resultados */}
             <div className="result-header">
-              <div style={{ textAlign: 'left' }}>
+              <div style={{ textAlign: 'left', flex: 1 }}>
                 <div className="result-meta-info" style={{ marginBottom: '8px' }}>
                   <span className="badge badge-purple">
                     <Cpu size={10} />
@@ -249,15 +258,11 @@ function App() {
                   </span>
                   <span className="badge badge-cyan">
                     <Zap size={10} />
-                    Tipo: {resultado.guiones[0]?.tipo}
-                  </span>
-                  <span className="badge badge-green">
-                    <CheckCircle size={10} />
-                    Estado: {resultado.estado}
+                    Tipo: {guionesConEstado[0]?.tipo}
                   </span>
                 </div>
                 <h2 style={{ color: '#fff', fontSize: '22px', margin: 0, fontFamily: 'Orbitron, sans-serif' }}>
-                  {resultado.guiones[0]?.contenido?.titulo}
+                  Panel de Resultados - Edición y Validación
                 </h2>
               </div>
               <button onClick={handleReset} className="cyber-button" style={{ width: 'auto', padding: '10px 16px', fontSize: '12px' }}>
@@ -266,72 +271,42 @@ function App() {
               </button>
             </div>
 
-            <div className="result-content-container">
-              {/* RENDERIZADO SI ES DIAPOSITIVA */}
-              {resultado.guiones[0]?.tipo === 'diapositiva' && (
-                <div className="slides-container">
-                  {/* Introducción */}
-                  <div className="info-intro-box" style={{ background: 'rgba(139, 92, 246, 0.05)', borderColor: 'rgba(139, 92, 246, 0.2)' }}>
-                    <p style={{ color: '#c084fc', fontStyle: 'italic' }}>
-                      <strong>Resumen Pedagógico:</strong> {resultado.guiones[0]?.contenido?.introduccion}
-                    </p>
-                  </div>
-
-                  {/* Diapositivas */}
-                  {resultado.guiones[0]?.contenido?.diapositivas?.map((slide: any, idx: number) => (
-                    <div key={idx} className="slide-item">
-                      <div className="slide-num">Lámina {slide.numero}</div>
-                      <h3 className="slide-title">{slide.titulo}</h3>
-                      <p className="slide-text">{slide.contenido_principal}</p>
-                      
-                      {/* Puntos clave */}
-                      <ul className="slide-bullets">
-                        {slide.puntos_clave?.map((bullet: string, bIdx: number) => (
-                          <li key={bIdx}>{bullet}</li>
-                        ))}
-                      </ul>
-
-                      {/* Nota pedagógica */}
-                      <div className="slide-pedagogy">
-                        💡 <strong>Nota del Facilitador:</strong> {slide.nota_pedagogica}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* RENDERIZADO SI ES INFOGRAFÍA */}
-              {resultado.guiones[0]?.tipo === 'infografia' && (
-                <div className="infographic-container">
-                  {/* Resumen */}
-                  <div className="info-intro-box">
-                    <p>
-                      <strong>Llamado a la Acción / Introducción:</strong> {resultado.guiones[0]?.contenido?.resumen}
-                    </p>
-                  </div>
-
-                  {/* Pasos / Secciones */}
-                  <div className="timeline-flow">
-                    {resultado.guiones[0]?.contenido?.secciones?.map((seccion: any, idx: number) => (
-                      <div key={idx} className="timeline-step">
-                        <div className="step-number">{seccion.orden}</div>
-                        <div className="step-card">
-                          <h4 className="step-title">{seccion.encabezado}</h4>
-                          <p className="step-desc">{seccion.descripcion}</p>
-                          <div className="step-visual-hint">
-                            <Sparkles size={14} style={{ color: '#06b6d4' }} />
-                            <span><strong>Representación sugerida:</strong> {seccion.dato_grafico}</span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+            {/* Validador Híbrido */}
+            <div style={{ marginBottom: '24px' }}>
+              <HybridValidator
+                guiones={guionesConEstado}
+                onApprove={handleApproveGuion}
+                onReject={handleRejectGuion}
+                bloqueado={bloqueado}
+                razonBloqueo={bloqueado ? 'Hay guiones pendientes o rechazados' : undefined}
+              />
             </div>
 
+            {/* Panel de Edición o Visualización */}
+            {guionEditandose ? (
+              <div style={{ marginBottom: '24px' }}>
+                <h3 style={{ color: '#e0e7ff', marginBottom: '16px' }}>Editar Guion</h3>
+                <EditableContent
+                  contenido={guionesConEstado[0]?.contenido}
+                  tipo={guionesConEstado[0]?.tipo}
+                  onSave={(nuevoContenido) => handleEditGuion(guionesConEstado[0]?.id_guion, nuevoContenido)}
+                  onCancel={handleCancelEdit}
+                />
+              </div>
+            ) : (
+              <ScriptPanel
+                guiones={guionesConEstado}
+                sesionId={resultado.id_sesion}
+                expiraEn={resultado.expira_en}
+                onEdit={(guionId) => setGuionEditandose(guionId)}
+                onApprove={handleApproveGuion}
+                onReject={handleRejectGuion}
+                onDelete={() => {}}
+              />
+            )}
+
             {/* Información sobre el borrado automático TTL */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '12px', marginTop: '20px' }}>
               <Clock size={12} />
               <span>Esta sesión expirará de forma segura en: {new Date(resultado.expira_en).toLocaleString()}</span>
             </div>

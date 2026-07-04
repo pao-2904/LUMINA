@@ -53,29 +53,165 @@ LUMINA2/
 
 ---
 
-## 🚀 Instrucciones de Inicio
+## 🚀 Inicio Rápido
 
-Para ejecutar ambos entornos de desarrollo de manera local en el computador:
-
-### 1. Iniciar el Servidor Backend
-Accede a la carpeta `backend/` e inicia el servidor de desarrollo:
+### 1. Configuración del Backend
 ```bash
 cd backend
+npm install
+# Crear archivo .env con variables de entorno
 npm run dev
 ```
-*El backend escuchará en `http://localhost:3000`.*
-*Puedes validar su estado en la ruta de salud: `http://localhost:3000/health`.*
+**Backend disponible en**: `http://localhost:3000`
 
-### 2. Iniciar el Servidor Frontend
-Accede a la carpeta `frontend/` e inicia el entorno visual:
+**Verificar estado**:
+```bash
+curl http://localhost:3000/health
+```
+
+### 2. Configuración del Frontend
 ```bash
 cd frontend
+npm install
 npm run dev
 ```
-*El frontend se ejecutará en la dirección indicada por la consola (generalmente `http://localhost:5173`).*
+**Frontend disponible en**: `http://localhost:5173` (o la URL mostrada en consola)
+
+---
+
+## 📚 Guías Detalladas
+
+- **[BACKEND_INIT_GUIDE.md](./BACKEND_INIT_GUIDE.md)** - Guía completa de inicialización del backend
+  - Configuración de variables de entorno
+  - Instalación de dependencias
+  - Estructuras de base de datos
+  - Endpoints principales
+  - Solución de problemas
+
+- **[FRONTEND_GUIDE.md](./FRONTEND_GUIDE.md)** - Guía del frontend React
+  - Componentes principales (Tareas 2.3 - 2.6)
+  - Gestión de estado
+  - Estilos y temas
+  - Comunicación con backend
+  - Debugging
+
+---
+
+## 🎯 Tareas Completadas (Frontend)
+
+### ✅ Tarea 2.3: Formulario de Carga de Datos
+**Componente**: `DataUploadForm.tsx`
+- Textarea amplio para pegar contenido de unidades didácticas
+- Selector visual entre Diapositivas e Infografía
+- Botón para disparar la generación al servidor
+- Validación de formulario
+- Indicador de estado del servidor
+
+### ✅ Tarea 2.4: Panel Visual de Despliegue
+**Componente**: `ScriptPanel.tsx`
+- Panel de resultados con 3 pestañas independientes:
+  1. **Presentación** (📊) - Diapositivas generadas
+  2. **Infografía** (📈) - Esquemas y flujos visuales
+  3. **Cartilla Interactiva** (📚) - Información de sesión
+- Renderizado automático según tipo de guión
+- Información de expiración de sesión (TTL de 24h)
+
+### ✅ Tarea 2.5: Edición en Tiempo Real
+**Componente**: `EditableContent.tsx`
+- Modo lectura: visualización limpia del contenido
+- Modo edición: campos interactivos para modificación
+- Toggle Editar/Guardar/Cancelar
+- Edición de:
+  - Títulos y contenido principal
+  - Puntos clave (bullets)
+  - Notas pedagógicas
+  - Secciones de infografía
+- Preservación de estructura JSON
+
+### ✅ Tarea 2.6: Validador Híbrido
+**Componente**: `HybridValidator.tsx`
+- Control humano implementado: botones Aprobar/Rechazar
+- **Lógica de bloqueo**: 
+  - ✅ BLOQUEADO si hay guiones pendientes o rechazados
+  - 🟢 DESBLOQUEADO solo si todos están aprobados
+- Estados visuales:
+  - 🔴 BLOQUEADO (rojo)
+  - 🟡 EN REVISIÓN (amarillo)
+  - 🟢 DESBLOQUEADO (verde)
+- Contadores: Aprobados/Pendientes/Rechazados
+- Botón "Proceder a generación final" solo disponible cuando está desbloqueado
+
+---
+
+## 🔌 Configuración Requerida
+
+### Backend (.env)
+```bash
+PORT=3000
+NODE_ENV=development
+MONGODB_URI=mongodb+srv://usuario:password@cluster.mongodb.net/lumina
+GOOGLE_GEMINI_API_KEY=tu_api_key_aqui
+GEMINI_MODEL=gemini-2.0-flash
+```
+
+### Frontend (.env)
+```bash
+VITE_API_URL=http://localhost:3000
+VITE_APP_NAME=LUMINA AI
+```
+
+---
+
+## 📡 Flujo de Datos
+
+```
+Frontend (Tarea 2.3)         Backend           Gemini API
+     │                          │                  │
+     ├─ POST /api/generar-guion→│                  │
+     │                          ├─ prompt ────────→│
+     │                          │                  │
+     │                          │←─── respuesta ───┤
+     │                          │                  │
+     │←─ guión generado ────────┤                  │
+     │
+     └─→ Tarea 2.4: ScriptPanel (3 pestañas)
+         │
+         └─→ Tarea 2.5: EditableContent
+             │
+             └─→ Tarea 2.6: HybridValidator
+                 └─ Aprobar/Rechazar
+```
+
+---
+
+## 🛠️ Herramientas Desarrollador
+
+### Backend
+- **TypeScript**: Lenguaje tipado
+- **Express**: Servidor HTTP
+- **Mongoose**: ODM para MongoDB
+- **@google/generative-ai**: Cliente Gemini
+
+### Frontend
+- **React 18**: Librería UI
+- **Vite**: Build tool
+- **TypeScript**: Lenguaje tipado
+- **Lucide React**: Iconos SVG
+
+---
+
+## 🔄 Ciclo de Desarrollo
+
+1. **Usuarios** escriben contenido en formulario (Tarea 2.3)
+2. **Servidor** genera guiones usando Gemini IA
+3. **Frontend** muestra resultados en 3 pestañas (Tarea 2.4)
+4. **Expertos** editan contenido en tiempo real (Tarea 2.5)
+5. **Sistema** valida con aprobación/rechazo (Tarea 2.6)
+6. **Bloqueo** impide avance si hay pendientes
+7. **Desbloqueo** permite generación final cuando todos aprueban
 
 ---
 
 ## 📌 Control de Versiones
 
-El repositorio Git está inicializado en la raíz del proyecto. Los archivos temporales (`node_modules`, `dist/`, `.env`, logs y configuraciones de editores) están excluidos globalmente mediante el archivo `.gitignore` en la raíz.
+El repositorio Git está inicializado en la raíz del proyecto. Los archivos temporales (`node_modules`, `dist/`, `.env`, logs) están excluidos globalmente mediante `.gitignore`.
